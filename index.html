@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mobile Sound Prank App</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2b;
+      --border: #23304d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+      padding-bottom: 48px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      margin: 0 0 6px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .warning-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: #fde68a;
+    }
+
+    .warning-banner strong {
+      color: #fbbf24;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #090d16;
+      padding: 5px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 9px 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    input[type="text"]:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 74px;
+      font-family: inherit;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      background: #090d16;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 10px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .preset-btn.selected {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      margin-top: 8px;
+    }
+
+    .status-pill.empty {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--muted);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 9999;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* ======================== PITCH BLACK PRANK OVERLAY ======================== */
+    #blackout-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #000000 !important;
+      z-index: 2147483647;
+      display: none;
+      touch-action: none;
+      overscroll-behavior: none;
+      cursor: none;
+    }
+
+    #blackout-overlay.active {
+      display: block;
+    }
+
+    #secret-exit-zone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 75px;
+      height: 75px;
+      background: transparent;
+      z-index: 2147483647;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PITCH BLACK SCREEN OVERLAY -->
+  <div id="blackout-overlay" aria-hidden="true">
+    <div id="secret-exit-zone"></div>
+  </div>
+
+  <!-- SETUP PANEL -->
+  <div class="container" id="setup-container">
+    <header>
+      <h1>Black Screen Sound Prank</h1>
+      <p>Instant pitch-black screen + automatic voice/sound loop</p>
+    </header>
+
+    <div class="warning-banner">
+      <strong>How to Exit Black Screen Mode:</strong>
+      Back button &amp; gestures are blocked in Black Screen Mode. To exit, press the hardware <b>Volume Up</b> button <b>5 times</b> quickly (within 3 seconds), OR tap the <b>top-left corner</b> of the black screen <b>5 times</b> rapidly.
+    </div>
+
+    <!-- STEP 1: CHOOSE SOUND / VOICE -->
+    <div class="card">
+      <div class="card-title">
+        <span>1. Select Voice or Prank Sound</span>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-voice">TTS Voice</button>
+        <button class="tab-btn" data-tab="tab-mic">Record Mic</button>
+        <button class="tab-btn" data-tab="tab-preset">Presets / File</button>
+      </div>
+
+      <!-- TAB 1: TTS VOICE -->
+      <div class="tab-panel active" id="tab-voice">
+        <label for="tts-lang">Voice Language</label>
+        <select id="tts-lang">
+          <option value="mr-IN">Marathi (मराठी)</option>
+          <option value="hi-IN">Hindi (हिन्दी)</option>
+          <option value="en-IN">Indian English</option>
+        </select>
+
+        <label for="tts-text">Message to Speak on Loop</label>
+        <textarea id="tts-text" placeholder="Type message here...">अरे भावा, तुझा फोन हॅक झाला आहे! लवकर व्हॉल्यूम बटन पाच वेळा दाब!</textarea>
+
+        <div class="slider-row">
+          <label style="margin:0; min-width:55px;">Speed</label>
+          <input type="range" id="tts-rate" min="0.7" max="1.4" step="0.1" value="1.0" />
+          <span id="tts-rate-val" style="font-size:0.82rem; color:var(--muted);">1.0x</span>
+        </div>
+
+        <button class="btn btn-outline" id="btn-test-tts" type="button">Test Voice Preview</button>
+      </div>
+
+      <!-- TAB 2: MIC RECORDING -->
+      <div class="tab-panel" id="tab-mic">
+        <p style="font-size:0.83rem; color:var(--muted); margin-top:0;">
+          Record your own voice. When you download the standalone HTML file, your recording is saved inside it permanently.
+        </p>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button class="btn btn-danger" id="btn-rec-start" type="button">Start Recording</button>
+          <button class="btn btn-outline" id="btn-rec-stop" type="button" disabled>Stop</button>
+        </div>
+        <button class="btn btn-outline" id="btn-rec-play" type="button" disabled>Play Recorded Voice</button>
+        <div id="mic-status" class="status-pill empty">No custom recording yet</div>
+      </div>
+
+      <!-- TAB 3: PRESETS & FILE UPLOAD -->
+      <div class="tab-panel" id="tab-preset">
+        <label>Built-in Loud Sound Effects</label>
+        <div class="preset-grid">
+          <button class="preset-btn selected" data-preset="siren" type="button">Loud Police Siren</button>
+          <button class="preset-btn" data-preset="alarm" type="button">Emergency Alarm</button>
+          <button class="preset-btn" data-preset="hack" type="button">System Hack Beep</button>
+          <button class="preset-btn" data-preset="ghost" type="button">Creepy Ghost Tone</button>
+        </div>
+
+        <label for="audio-file">Or Upload Audio File (.mp3 / .wav / .ogg)</label>
+        <input type="file" id="audio-file" accept="audio/*" style="font-size:0.84rem; color:var(--muted);" />
+        <div id="file-status" class="status-pill empty">Using preset: Loud Police Siren</div>
+      </div>
+    </div>
+
+    <!-- STEP 2: LAUNCH OR SHARE -->
+    <div class="card">
+      <div class="card-title">
+        <span>2. Launch or Create Direct Link</span>
+      </div>
+
+      <button class="btn btn-primary" id="btn-launch-now" type="button" style="margin-bottom:10px; font-size:1rem; padding:14px;">
+        Start Black Screen Prank Now
+      </button>
+
+      <button class="btn btn-success" id="btn-copy-link" type="button" style="margin-bottom:10px;">
+        Copy Direct Link (?play=1) for WhatsApp
+      </button>
+
+      <button class="btn btn-outline" id="btn-download-html" type="button">
+        Download Standalone HTML (With Voice Saved)
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       BAKED-IN DEFAULT PAYLOAD (Populated automatically when exported)
+       ========================================================================= */
+    const BAKED_CONFIG = /*__BAKED_CONFIG__*/null/*__END_BAKED_CONFIG__*/;
+
+    // App State
+    const state = {
+      mode: 'tts', // 'tts' | 'audio' | 'preset'
+      ttsLang: 'mr-IN',
+      ttsText: 'अरे भावा, तुझा फोन हॅक झाला आहे! लवकर व्हॉल्यूम बटन पाच वेळा दाब!',
+      ttsRate: 1.0,
+      preset: 'siren',
+      audioDataUrl: null,
+      isBlackout: false,
+      isPlaying: false
+    };
+
+    // Elements
+    const overlay = document.getElementById('blackout-overlay');
+    const secretExitZone = document.getElementById('secret-exit-zone');
+    const setupContainer = document.getElementById('setup-container');
+    const toastEl = document.getElementById('toast');
+
+    let audioCtx = null;
+    let activeAudioEl = null;
+    let presetTimer = null;
+    let ttsTimer = null;
+    let wakeLock = null;
+    let lockWatchdog = null;
+
+    // Show toast notification
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.getAttribute('data-tab');
+        document.getElementById(target).classList.add('active');
+
+        if (target === 'tab-voice') state.mode = 'tts';
+        if (target === 'tab-mic' && state.audioDataUrl) state.mode = 'audio';
+        if (target === 'tab-preset') state.mode = state.audioDataUrl && document.getElementById('audio-file').files.length ? 'audio' : 'preset';
+      });
+    });
+
+    // TTS Controls
+    const ttsLangEl = document.getElementById('tts-lang');
+    const ttsTextEl = document.getElementById('tts-text');
+    const ttsRateEl = document.getElementById('tts-rate');
+    const ttsRateVal = document.getElementById('tts-rate-val');
+
+    ttsLangEl.addEventListener('change', () => { state.ttsLang = ttsLangEl.value; state.mode = 'tts'; });
+    ttsTextEl.addEventListener('input', () => { state.ttsText = ttsTextEl.value; state.mode = 'tts'; });
+    ttsRateEl.addEventListener('input', () => {
+      state.ttsRate = parseFloat(ttsRateEl.value);
+      ttsRateVal.textContent = state.ttsRate.toFixed(1) + 'x';
+    });
+
+    document.getElementById('btn-test-tts').addEventListener('click', () => {
+      state.mode = 'tts';
+      speakOnce();
+    });
+
+    function speakOnce(onDone) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech synthesis not supported on this browser');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(state.ttsText || 'Alert!');
+      utter.lang = state.ttsLang || 'mr-IN';
+      utter.rate = state.ttsRate || 1.0;
+      utter.volume = 1.0;
+      if (onDone) {
+        utter.onend = onDone;
+        utter.onerror = onDone;
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Microphone Recorder
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    const btnRecStart = document.getElementById('btn-rec-start');
+    const btnRecStop = document.getElementById('btn-rec-stop');
+    const btnRecPlay = document.getElementById('btn-rec-play');
+    const micStatus = document.getElementById('mic-status');
+
+    btnRecStart.addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            state.audioDataUrl = reader.result;
+            state.mode = 'audio';
+            micStatus.textContent = 'Voice recorded & ready!';
+            micStatus.classList.remove('empty');
+            btnRecPlay.disabled = false;
+            showToast('Voice saved!');
+          };
+          reader.readAsDataURL(blob);
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mediaRecorder.start();
+        btnRecStart.disabled = true;
+        btnRecStop.disabled = false;
+        micStatus.textContent = 'Recording... Speak now';
+        micStatus.classList.remove('empty');
+      } catch (err) {
+        showToast('Mic permission denied or HTTPS required');
+      }
+    });
+
+    btnRecStop.addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+        btnRecStart.disabled = false;
+        btnRecStop.disabled = true;
+      }
+    });
+
+    btnRecPlay.addEventListener('click', () => {
+      if (!state.audioDataUrl) return;
+      const preview = new Audio(state.audioDataUrl);
+      preview.play();
+    });
+
+    // Presets & File Upload
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.preset = btn.getAttribute('data-preset');
+        state.mode = 'preset';
+        document.getElementById('file-status').textContent = 'Using preset: ' + btn.textContent;
+        document.getElementById('file-status').classList.remove('empty');
+      });
+    });
+
+    document.getElementById('audio-file').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.audioDataUrl = reader.result;
+        state.mode = 'audio';
+        document.getElementById('file-status').textContent = 'Loaded file: ' + file.name;
+        document.getElementById('file-status').classList.remove('empty');
+        showToast('Audio file loaded!');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Web Audio API Synthesized Presets
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playPresetStep(type) {
+      ensureAudioContext();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.95, now);
+
+      if (type === 'siren') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(650, now);
+        osc.frequency.linearRampToValueAtTime(1450, now + 0.45);
+        osc.frequency.linearRampToValueAtTime(650, now + 0.9);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.95);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.95);
+      } else if (type === 'alarm') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(980, now);
+        gain.gain.setValueAtTime(0.9, now);
+        gain.gain.setValueAtTime(0.001, now + 0.2);
+        gain.gain.setValueAtTime(0.9, now + 0.3);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.55);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.55);
+      } else if (type === 'hack') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1800, now);
+        osc.frequency.setValueAtTime(420, now + 0.12);
+        osc.frequency.setValueAtTime(2100, now + 0.24);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.9);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.95);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.95);
+      }
+    }
+
+    // Start Continuous Audio Loop
+    function startAudioLoop() {
+      if (state.isPlaying) return;
+      state.isPlaying = true;
+      ensureAudioContext();
+
+      if (state.mode === 'audio' && state.audioDataUrl) {
+        activeAudioEl = new Audio(state.audioDataUrl);
+        activeAudioEl.loop = true;
+        activeAudioEl.volume = 1.0;
+        activeAudioEl.play().catch(() => {
+          state.isPlaying = false;
+        });
+      } else if (state.mode === 'preset') {
+        playPresetStep(state.preset);
+        presetTimer = setInterval(() => {
+          if (state.isBlackout) playPresetStep(state.preset);
+        }, 950);
+      } else {
+        const loopTts = () => {
+          if (!state.isBlackout) return;
+          speakOnce(() => {
+            if (state.isBlackout) {
+              ttsTimer = setTimeout(loopTts, 350);
+            }
+          });
+        };
+        loopTts();
+      }
+    }
+
+    function stopAllAudio() {
+      state.isPlaying = false;
+      clearInterval(presetTimer);
+      clearTimeout(ttsTimer);
+      if (activeAudioEl) {
+        activeAudioEl.pause();
+        activeAudioEl.currentTime = 0;
+        activeAudioEl = null;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    // Wake Lock, Fullscreen & Keyboard Lock Helpers
+    async function requestWakeLockAndFullscreen() {
+      try {
+        if ('wakeLock' in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (e) {}
+
+      try {
+        const docEl = document.documentElement;
+        if (!document.fullscreenElement && docEl.requestFullscreen) {
+          await docEl.requestFullscreen({ navigationUI: 'hide' });
+        }
+      } catch (e) {}
+
+      try {
+        if (navigator.keyboard && navigator.keyboard.lock) {
+          await navigator.keyboard.lock(['Escape', 'BrowserBack', 'GoBack']);
+        }
+      } catch (e) {}
+    }
+
+    function releaseWakeLockAndFullscreen() {
+      try {
+        if (navigator.keyboard && navigator.keyboard.unlock) {
+          navigator.keyboard.unlock();
+        }
+      } catch (e) {}
+
+      try {
+        if (wakeLock) {
+          wakeLock.release();
+          wakeLock = null;
+        }
+      } catch (e) {}
+
+      try {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // BACK BUTTON, ESCAPE & GESTURE TRAP (Blocks Back Navigation in Blackout)
+    // =========================================================================
+    function armHistoryTrap() {
+      try {
+        for (let i = 0; i < 6; i++) {
+          history.pushState({ prankLocked: true, step: i }, '', window.location.href);
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('popstate', () => {
+      if (state.isBlackout) {
+        try {
+          history.pushState({ prankLocked: true }, '', window.location.href);
+          history.go(1);
+        } catch (e) {}
+        requestWakeLockAndFullscreen();
+        if (!state.isPlaying || (activeAudioEl && activeAudioEl.paused)) {
+          state.isPlaying = false;
+          startAudioLoop();
+        }
+      }
+    });
+
+    // Re-enter fullscreen immediately if user tries to swipe down / exit fullscreen
+    document.addEventListener('fullscreenchange', () => {
+      if (state.isBlackout && !document.fullscreenElement) {
+        requestWakeLockAndFullscreen();
+      }
+    });
+
+    // Re-acquire Wake Lock & audio if tab/screen briefly loses focus
+    document.addEventListener('visibilitychange', () => {
+      if (state.isBlackout && document.visibilityState === 'visible') {
+        requestWakeLockAndFullscreen();
+        if (!state.isPlaying || (activeAudioEl && activeAudioEl.paused)) {
+          state.isPlaying = false;
+          startAudioLoop();
+        }
+      }
+    });
+
+    // Warn if user tries to close tab/window while blackout is active
+    window.addEventListener('beforeunload', e => {
+      if (state.isBlackout) {
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+      }
+    });
+
+    // Block context menu, touch swipe navigation, and standard browser keys
+    window.addEventListener('contextmenu', e => {
+      if (state.isBlackout) e.preventDefault();
+    });
+
+    ['touchmove', 'gesturestart', 'gesturechange'].forEach(evt => {
+      overlay.addEventListener(evt, e => {
+        if (state.isBlackout) e.preventDefault();
+      }, { passive: false });
+    });
+
+    // Enter & Exit Blackout Mode
+    function enterBlackoutMode() {
+      state.isBlackout = true;
+      setupContainer.style.display = 'none';
+      overlay.classList.add('active');
+      document.body.style.backgroundColor = '#000000';
+      document.documentElement.style.backgroundColor = '#000000';
+      armHistoryTrap();
+      requestWakeLockAndFullscreen();
+      startAudioLoop();
+
+      clearInterval(lockWatchdog);
+      lockWatchdog = setInterval(() => {
+        if (!state.isBlackout) return;
+        if (!document.fullscreenElement) {
+          requestWakeLockAndFullscreen();
+        }
+        if (activeAudioEl && activeAudioEl.paused) {
+          activeAudioEl.play().catch(() => {});
+        }
+      }, 400);
+    }
+
+    function exitBlackoutMode() {
+      state.isBlackout = false;
+      clearInterval(lockWatchdog);
+      stopAllAudio();
+      releaseWakeLockAndFullscreen();
+      overlay.classList.remove('active');
+      setupContainer.style.display = 'block';
+      document.body.style.backgroundColor = '';
+      document.documentElement.style.backgroundColor = '';
+      showToast('Prank stopped!');
+    }
+
+    // Mobile Autoplay Unlocker: First touch anywhere on black screen starts audio & fullscreen
+    ['touchstart', 'pointerdown', 'click'].forEach(evt => {
+      overlay.addEventListener(evt, e => {
+        if (!state.isBlackout) return;
+        e.preventDefault();
+        armHistoryTrap();
+        requestWakeLockAndFullscreen();
+        if (!state.isPlaying || (activeAudioEl && activeAudioEl.paused)) {
+          state.isPlaying = false;
+          startAudioLoop();
+        }
+      }, { passive: false });
+    });
+
+    // =========================================================================
+    // SECRET EXIT MECHANISM: 5x VOLUME UP OR 5x TOP-LEFT CORNER TAP
+    // =========================================================================
+    let volPressTimestamps = [];
+    window.addEventListener('keydown', e => {
+      if (!state.isBlackout) return;
+      const isVolUp = e.key === 'AudioVolumeUp' || e.key === 'VolumeUp' || e.keyCode === 175 || e.code === 'AudioVolumeUp';
+      if (isVolUp) {
+        const now = Date.now();
+        volPressTimestamps = volPressTimestamps.filter(t => now - t < 3000);
+        volPressTimestamps.push(now);
+        if (volPressTimestamps.length >= 5) {
+          volPressTimestamps = [];
+          exitBlackoutMode();
+        }
+        return;
+      }
+      // Block Escape, Backspace, BrowserBack, F5, etc. while locked
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+
+    let cornerTapTimestamps = [];
+    secretExitZone.addEventListener('pointerdown', e => {
+      if (!state.isBlackout) return;
+      const now = Date.now();
+      cornerTapTimestamps = cornerTapTimestamps.filter(t => now - t < 2500);
+      cornerTapTimestamps.push(now);
+      if (cornerTapTimestamps.length >= 5) {
+        cornerTapTimestamps = [];
+        exitBlackoutMode();
+      }
+    });
+
+    // Launch Button
+    document.getElementById('btn-launch-now').addEventListener('click', () => {
+      enterBlackoutMode();
+    });
+
+    // Copy Direct Link (?play=1)
+    document.getElementById('btn-copy-link').addEventListener('click', async () => {
+      const url = new URL(window.location.href.split('?')[0].split('#')[0]);
+      url.searchParams.set('play', '1');
+
+      if (state.mode === 'preset') {
+        url.searchParams.set('preset', state.preset);
+      } else if (state.mode === 'tts') {
+        url.searchParams.set('tts', state.ttsText);
+        url.searchParams.set('lang', state.ttsLang);
+      }
+
+      try {
+        await navigator.clipboard.writeText(url.toString());
+        showToast('Direct ?play=1 link copied!');
+      } catch (e) {
+        prompt('Copy this link:', url.toString());
+      }
+    });
+
+    // Download Standalone Self-Contained HTML with Voice Baked In
+    document.getElementById('btn-download-html').addEventListener('click', () => {
+      const payload = {
+        mode: state.mode,
+        ttsLang: state.ttsLang,
+        ttsText: state.ttsText,
+        ttsRate: state.ttsRate,
+        preset: state.preset,
+        audioDataUrl: state.audioDataUrl
+      };
+
+      const rawHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const markerRegex = /\/\*__BAKED_CONFIG__\*\/[\s\S]*?\/\*__END_BAKED_CONFIG__\*\//;
+      const updatedHtml = rawHtml.replace(
+        markerRegex,
+        '/*__BAKED_CONFIG__*/' + JSON.stringify(payload) + '/*__END_BAKED_CONFIG__*/'
+      );
+
+      const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Downloaded index.html with your sound saved!');
+    });
+
+    // =========================================================================
+    // INITIALIZATION: APPLY BAKED CONFIG & CHECK ?play=1 / #play DIRECT MODE
+    // =========================================================================
+    (function init() {
+      if (BAKED_CONFIG) {
+        Object.assign(state, BAKED_CONFIG);
+        if (state.ttsLang) ttsLangEl.value = state.ttsLang;
+        if (state.ttsText) ttsTextEl.value = state.ttsText;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const isDirectPlay = params.get('play') === '1' || window.location.hash === '#play';
+
+      if (params.has('preset')) {
+        state.mode = 'preset';
+        state.preset = params.get('preset');
+      }
+      if (params.has('tts')) {
+        state.mode = 'tts';
+        state.ttsText = params.get('tts');
+        if (params.has('lang')) state.ttsLang = params.get('lang');
+      }
+
+      if (isDirectPlay) {
+        enterBlackoutMode();
+      }
+    })();
+  </script>
+</body>
+</html>
